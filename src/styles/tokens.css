@@ -1,0 +1,79 @@
+/* Design tokens. The same palette is mirrored for the 3D scene in src/theme.js. */
+:root {
+  --bg: #07111f; /* main background */
+  --bg2: #0b1728; /* secondary background */
+  --panel: #12243a; /* information panels */
+  --text: #f1f5f9; /* primary text */
+  --text2: #a9b8ca; /* secondary text */
+  --cyan: #00d9ff; /* primary accent */
+  --blue: #318bff; /* secondary accent */
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --err: #ef4444;
+
+  --line: rgba(169, 184, 202, 0.16);
+  --line-strong: rgba(169, 184, 202, 0.3);
+  --hover: rgba(241, 245, 249, 0.05);
+  --cyan-soft: rgba(0, 217, 255, 0.1);
+
+  /* names used by the SVG illustrations */
+  --c: var(--cyan);
+  --gn: var(--blue);
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --radius: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
