@@ -8,5 +8,9 @@ export function bootstrap() {
   const viewport = computeViewport();
   const webgl = hasWebGL();
   setState(webgl ? { viewport, webgl } : { viewport, webgl, loading: false, phase: 'overview' });
-  if (webgl) initCamera();
+  if (webgl) {
+    initCamera();
+    // start downloading the 3D scene now, in parallel with rendering the start-up screen
+    import('../three/Lab.jsx').catch(() => {}); // a failure is reported by the error boundary when React asks for it
+  }
 }

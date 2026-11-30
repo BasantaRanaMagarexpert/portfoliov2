@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { LED_COLORS, M } from './materials.js';
-import { labelTexture } from './textures.js';
+import { glyphTexture, labelTexture, starRowTexture } from './textures.js';
 import { fx } from '../store/fx.js';
 import { prefersReducedMotion } from '../utils/helpers.js';
 
@@ -145,6 +145,20 @@ export function LabelPlate({ text, size = [0.8, 0.2], p = [0, 0, 0], r, bg, fg, 
   const map = useMemo(
     () => labelTexture(text, px, Math.round((px * size[1]) / size[0]), { bg, fg }),
     [text, size, bg, fg, px],
+  );
+  return (
+    <mesh position={p} rotation={r}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial map={map} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** A decal showing a glyph ('star' | 'mail') or, with kind="stars", a row of five stars. */
+export function GlyphPlate({ kind, color, size = [0.4, 0.4], p = [0, 0, 0], r, bg }) {
+  const map = useMemo(
+    () => (kind === 'stars' ? starRowTexture(color, bg) : glyphTexture(kind, color, bg)),
+    [kind, color, bg],
   );
   return (
     <mesh position={p} rotation={r}>

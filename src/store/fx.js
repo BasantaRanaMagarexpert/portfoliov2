@@ -1,3 +1,5 @@
+import { DEVICES } from '../data/lab.js';
+
 /**
  * Fast-changing values that the 3D scene reads every frame. They are plain mutable
  * objects, so GSAP can animate them without re-rendering React.
@@ -14,7 +16,7 @@ export const fx = {
   /** Multiplier for cable illumination, faded to 0 at the end of a transfer. */
   fade: 1,
   /** Brief brightness pulses on devices: { [deviceId]: 0-1 } */
-  flash: { switch: 0, router: 0, monitor: 0, desktop: 0, laptop: 0, nas: 0, rack: 0, ap: 0 },
+  flash: Object.fromEntries(Object.keys(DEVICES).map((id) => [id, 0])),
   /** True while a transfer is running. */
   active: false,
   /** Pointer position in normalised device coordinates, for the subtle camera drift. */

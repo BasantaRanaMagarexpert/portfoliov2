@@ -16,8 +16,8 @@ export default function WorkstationModel() {
   }, []);
   const leds = useMemo(
     () => [
-      { p: [-2.4, DESK_Y + 0.62, -0.55], c: 'err', mode: 'dim', s: [0.13, 0.13, 0.13] },
-      { p: [-2.4, DESK_Y + 0.46, -0.55], c: 'warn', mode: 'dim', s: [0.13, 0.13, 0.13] },
+      { p: [-2.4, DESK_Y + 0.62, -0.55], c: 'blue', mode: 'dim', s: [0.13, 0.13, 0.13] },
+      { p: [-2.4, DESK_Y + 0.46, -0.55], c: 'ice', mode: 'dim', s: [0.13, 0.13, 0.13] },
       { p: [-2.4, DESK_Y + 0.3, -0.55], c: 'ok', mode: 'steady', s: [0.13, 0.13, 0.13] },
       { p: [1.9, DESK_Y + 0.2, 0.962], c: 'ok', mode: 'steady' },
       { p: [1.8, DESK_Y + 0.2, 0.962], c: 'cyan', mode: 'activity' },

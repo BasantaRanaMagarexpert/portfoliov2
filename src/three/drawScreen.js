@@ -1,6 +1,7 @@
 import { COLORS } from '../theme.js';
 import { SECTIONS } from '../data/sections.js';
 import { FONT } from './textures.js';
+import { drawGlyph } from './glyphs.js';
 
 /**
  * Draws what a 3D screen shows onto a 2D canvas. Which screen is shown for which
@@ -125,6 +126,8 @@ function drawMain(ctx, w, h, st, meta, tick) {
 
   if (mode === 'standby' || !mode) {
     background(ctx, w, h, true);
+    // devices with their own identity (kiosk, phone) show their glyph above the name
+    if (meta.glyph) drawGlyph(ctx, meta.glyph, w / 2, h * 0.3, 30 * u, COLORS.cyan, 0.55);
     text(ctx, meta.name, w / 2, h * 0.46, { size: 22 * u, weight: 600, color: COLORS.text2, align: 'center', alpha: 0.55 });
     ctx.fillStyle = COLORS.cyan;
     ctx.globalAlpha = 0.3;

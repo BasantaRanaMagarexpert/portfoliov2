@@ -2,6 +2,7 @@ import { INTERACTIVE, DEVICES } from '../data/lab.js';
 import { SECTIONS, defaultSectionFor, sectionsOnDevice } from '../data/sections.js';
 import { useLab } from '../store/labStore.js';
 import { navigateToSection, setHover } from '../store/controller.js';
+import DeviceIcon from './DeviceIcon.jsx';
 
 /**
  * A row of buttons for every device, shown in the overview. It gives keyboard and touch visitors a
@@ -12,7 +13,7 @@ export default function Dock() {
   const visible = phase === 'overview' || phase === 'intro';
   const items = INTERACTIVE.map((id) => {
     const names = sectionsOnDevice(id).map((s) => s.label);
-    return { id, section: defaultSectionFor(id), label: id === 'monitor' ? 'Experience & Contact' : names[0] };
+    return { id, section: defaultSectionFor(id), label: names.join(' & ') };
   }).sort(
     (a, b) =>
       SECTIONS.findIndex((s) => s.id === a.section) - SECTIONS.findIndex((s) => s.id === b.section),
@@ -34,7 +35,10 @@ export default function Dock() {
               onFocus={() => setHover(item.id)}
               onBlur={() => setHover(null)}
             >
-              <span className="dock-label">{item.label}</span>
+              <span className="dock-label">
+                <DeviceIcon id={item.id} />
+                {item.label}
+              </span>
               <span className="dock-device">{DEVICES[item.id].name}</span>
             </button>
           </li>

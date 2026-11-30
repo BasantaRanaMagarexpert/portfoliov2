@@ -4,7 +4,7 @@ import { fx, resetFx } from './fx.js';
 import { DEVICES, HUB } from '../data/lab.js';
 import { SECTION_BY_ID, defaultSectionFor } from '../data/sections.js';
 import { focusViewFor, introFor, overviewFor, transferViewFor } from '../three/views.js';
-import { getCable } from '../three/cablePaths.js';
+import { getCableLength } from './cableLength.js';
 import { T, randInt } from '../utils/helpers.js';
 
 /**
@@ -278,7 +278,7 @@ function startTransfer(from, to, sectionId) {
   };
 
   legs.forEach((leg, index) => {
-    const duration = T(clamp(getCable(leg.cable).length / 6.5, 1.2, 2.4));
+    const duration = T(clamp(getCableLength(leg.cable) / 6.5, 1.2, 2.4));
     const isLast = index === lastIndex;
 
     // 2-4. packet leaves, travels along the cable, the cable lights up behind it

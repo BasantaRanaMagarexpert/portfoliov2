@@ -23,7 +23,7 @@ export default function BootScreen() {
             <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
               <path d="M32 16 14 46M32 16l18 30M14 46h36" />
             </g>
-            <circle cx="32" cy="16" r="6" fill="#318BFF" />
+            <circle cx="32" cy="16" r="6" fill="var(--blue)" />
             <circle cx="14" cy="46" r="6" fill="currentColor" />
             <circle cx="50" cy="46" r="6" fill="currentColor" />
           </svg>

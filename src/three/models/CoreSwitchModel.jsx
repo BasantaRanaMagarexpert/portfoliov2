@@ -12,7 +12,7 @@ export default function CoreSwitchModel() {
   const patchLeds = useMemo(() => ledRow(-1.25, 1.42, 0.765, 16, 0.165, 'ok', 'activity'), []);
   const leds = useMemo(
     () => [
-      ...ledRow(portX(0), 2.115, FRONT + 0.008, 12, 0.165, (i) => (i % 7 === 3 ? 'warn' : 'ok'), (i) => (i % 3 === 0 ? 'steady' : 'activity')),
+      ...ledRow(portX(0), 2.115, FRONT + 0.008, 12, 0.165, (i) => (i % 7 === 3 ? 'blue' : 'ok'), (i) => (i % 3 === 0 ? 'steady' : 'activity')),
       ...ledRow(portX(0), 1.785, FRONT + 0.008, 12, 0.165, 'ok', 'activity'),
       { p: [-1.4, 2.12, FRONT + 0.008], c: 'ok', mode: 'steady' },
       { p: [-1.32, 2.12, FRONT + 0.008], c: 'cyan', mode: 'blink' },

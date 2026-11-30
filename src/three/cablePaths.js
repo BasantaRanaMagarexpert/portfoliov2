@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DEVICES, SPOKES, toWorld, dirToWorld } from '../data/lab.js';
+import { setCableLength } from '../store/cableLength.js';
 
 /**
  * Builds the 3D curve of every Ethernet cable. A curve starts at the device port (u = 0),
@@ -59,10 +60,13 @@ function buildCable(id) {
   const curve = new THREE.CatmullRomCurve3(samples, false, 'catmullrom', 0.5);
   curve.arcLengthDivisions = 800;
 
+  const length = curve.getLength();
+  setCableLength(id, length);
+
   return {
     id,
     curve,
-    length: curve.getLength(),
+    length,
     floorY,
     startPoint: curve.getPointAt(0),
     endPoint: curve.getPointAt(1),

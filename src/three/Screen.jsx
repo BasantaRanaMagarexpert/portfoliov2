@@ -46,6 +46,15 @@ export default function Screen({ id, size, position, rotation, variant = 'main',
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, canvas]);
 
+  // the web font loads without blocking the page, so it can arrive after the first paint
+  useEffect(() => {
+    const fonts = document.fonts;
+    if (!fonts || !fonts.addEventListener) return undefined;
+    fonts.addEventListener('loadingdone', paint);
+    return () => fonts.removeEventListener('loadingdone', paint);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvas]);
+
   useEffect(() => () => texture.dispose(), [texture]);
 
   // spinners and boot bars need a few repaints per second

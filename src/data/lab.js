@@ -5,6 +5,7 @@
  * facing +z and `rot` turns it about the y axis (positive turns its front towards +x).
  *
  *  name, host, ip, protocol  shown in the status panel (simulated values)
+ *  glyph                     optional icon painted on the device's standby screen ('star' | 'mail')
  *  pos [x, z]                floor position
  *  hit                       invisible click box { size, center } in the device's local space
  *  labelY                    height of the floating label
@@ -49,9 +50,10 @@ export const DEVICES = {
     focus: { dist: 8.8, height: 2.1, pitch: 14, yaw: 4 },
     port: { at: [-0.84, 1.83, 0.7], out: [0, 1], exit: [2.15, 1.3] },
     route: [[-3.4, -5.6], [-2.6, -3.2], [-2.5, -0.6], [-2.2, 1.5]],
-    hubPort: [row(0), TOP],
-    hubFloor: [row(0), 2.0],
+    hubPort: [row(1), TOP],
+    hubFloor: [row(1), 2.0],
   },
+  /** Experience. (Its id stays 'monitor' because that is what the 3D model and the cable are keyed on.) */
   monitor: {
     id: 'monitor',
     name: 'Monitoring workstation',
@@ -131,6 +133,42 @@ export const DEVICES = {
     route: [[3.8, -4.4], [2.7, -2.2], [2.5, 0.0], [2.2, 1.6]],
     hubPort: [row(10), TOP],
     hubFloor: [row(10), 2.0],
+  },
+  /** Reviews: a customer-feedback kiosk. */
+  kiosk: {
+    id: 'kiosk',
+    name: 'Feedback kiosk',
+    host: 'KIOSK-FB-01',
+    ip: '10.10.50.21',
+    protocol: 'REST · TCP 8443',
+    glyph: 'star',
+    pos: [18.6, -10.6],
+    rot: -0.5,
+    hit: { size: [2.4, 4.4, 2.1], center: [0, 2.2, 0.1] },
+    labelY: 4.9,
+    focus: { dist: 9.5, height: 2.3, pitch: 14, yaw: -4 },
+    port: { at: [0.55, 0.3, 0.64], out: [0, 1], exit: [1.3, 1.9] },
+    route: [[15.0, -7.4], [11.4, -5.4], [8.6, -3.4], [5.8, -1.6], [3.9, 0.4], [2.5, 1.9]],
+    hubPort: [row(11), TOP],
+    hubFloor: [row(11), 2.3],
+  },
+  /** Contact: an IP phone desk. */
+  phone: {
+    id: 'phone',
+    name: 'IP phone',
+    host: 'VOIP-PH-01',
+    ip: '10.10.50.12',
+    protocol: 'SIP · UDP 5060',
+    glyph: 'mail',
+    pos: [-18.4, -10.6],
+    rot: 0.5,
+    hit: { size: [3.6, 4.2, 2.2], center: [0, 2.1, 0.1] },
+    labelY: 4.7,
+    focus: { dist: 10, height: 2.2, pitch: 14, yaw: 4 },
+    port: { at: [1.4, 1.65, 0.545], out: [0, 1], exit: [2.3, 1.4] },
+    route: [[-12.6, -8.6], [-9.6, -6.0], [-7.6, -3.6], [-5.0, -1.4], [-3.7, 0.6], [-2.8, 1.9]],
+    hubPort: [row(0), TOP],
+    hubFloor: [row(0), 2.4],
   },
   /** Decorative wireless access point: wired to the switch but not a portfolio section. */
   ap: {

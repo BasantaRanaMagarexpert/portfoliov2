@@ -1,20 +1,90 @@
-/* Design tokens. The same palette is mirrored for the 3D scene in src/theme.js. */
-:root {
-  --bg: #07111f; /* main background */
-  --bg2: #0b1728; /* secondary background */
-  --panel: #12243a; /* information panels */
+/* Design tokens: one palette, two themes.
+
+   "Midnight Signal"
+     dark   deep navy surfaces, ice-white text, neon cyan (primary) + electric blue (secondary) + ice (accent)
+     light  cool white surfaces, ink-navy text, deep azure (primary) + royal blue (secondary) + bright azure (accent)
+
+   Roles (use these names when adding anything new):
+     background  --bg, --bg2, --panel          three steps of navy (cool white in light)
+     text        --text, --text2               primary and secondary copy
+     primary     --primary  (= --cyan)         actions, links, borders, active states, cables, packets
+     secondary   --secondary (= --blue)        gradients, progress, second lines of a chart, hover depth
+     accent      --accent                      the brightest tint of the primary: hover borders and selected highlights
+                 --accent-text                 the same idea for text: lighter on dark, deeper on light, so it stays readable
+     status      --ok, --warn, --err           only for real status (completed, caution, error), never for decoration
+
+   Every colour in the interface comes from these variables, so the panels, dock, cards, buttons, dialogs, the 3D labels
+   and the SVG illustrations all stay in step. The 3D scene reads the same palette from src/theme.js.
+   The theme is set on <html data-theme="dark|light"> (see store/theme.js and the inline script in index.html). */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* core palette */
+  --bg: #07111f; /* page background */
+  --bg2: #0b1728; /* cards and wells */
+  --panel: #12243a; /* chips, icon wells */
   --text: #f1f5f9; /* primary text */
   --text2: #a9b8ca; /* secondary text */
-  --cyan: #00d9ff; /* primary accent */
-  --blue: #318bff; /* secondary accent */
-  --ok: #22c55e;
+  --cyan: #00d9ff; /* primary accent (links, borders, buttons, active states) */
+  --blue: #318bff; /* secondary accent (hover, progress, secondary lines) */
+  --accent: #7ce9ff; /* ice: the brightest tint of the primary (hover borders and selected highlights) */
+  --accent-text: #7ce9ff; /* hover text: ice on navy (11:1 and up) */
+  --glow: #00d9ff; /* neon glow colour */
+  --on-accent: #04111f; /* text on a cyan or blue fill */
+  --ok: #34d399; /* mint-teal green: sits next to the cyan instead of fighting it */
   --warn: #f59e0b;
-  --err: #ef4444;
+  --err: #f87171;
 
+  /* the same colours under their role names */
+  --primary: var(--cyan);
+  --secondary: var(--blue);
+
+  /* lines, hovers and soft fills */
   --line: rgba(169, 184, 202, 0.16);
   --line-strong: rgba(169, 184, 202, 0.3);
-  --hover: rgba(241, 245, 249, 0.05);
-  --cyan-soft: rgba(0, 217, 255, 0.1);
+  --hover: rgba(0, 217, 255, 0.07);
+  --cyan-soft: rgba(0, 217, 255, 0.12);
+  --accent-line: rgba(0, 217, 255, 0.42);
+  --ring: rgba(0, 217, 255, 0.35);
+
+  /* gradients */
+  --grad-accent: linear-gradient(135deg, #00d9ff 0%, #318bff 100%);
+  --grad-card: linear-gradient(180deg, rgba(20, 38, 62, 0.96), rgba(11, 23, 40, 0.96));
+  --grad-media: radial-gradient(120% 90% at 20% 0%, #18304f 0%, #0e1d33 55%, #0a1526 100%);
+  --grad-modal: linear-gradient(180deg, #0f2038, #0b1728);
+  --grad-frame: linear-gradient(135deg, #2a4a72 0%, #12243a 24%, #1f3b5f 48%, #0f2036 74%, #2a4a72 100%);
+  --grad-plaque: radial-gradient(110% 90% at 50% 0%, rgba(0, 217, 255, 0.12), transparent 60%),
+    linear-gradient(180deg, #12243a, #0b1728);
+  --wash: linear-gradient(90deg, rgba(7, 17, 31, 0.86), rgba(7, 17, 31, 0.62) 68%, rgba(7, 17, 31, 0));
+
+  /* frosted glass surfaces */
+  --glass: rgba(11, 23, 40, 0.74);
+  --glass-strong: rgba(11, 23, 40, 0.92);
+  --glass-edge: rgba(0, 217, 255, 0.16);
+  --surface-hi: #102036; /* a hovered chip or button */
+  --chip: rgba(18, 36, 58, 0.8);
+  --scrim: rgba(3, 8, 16, 0.78);
+  --scrim-blur: rgba(3, 8, 16, 0.6);
+  --mat: #ffffff; /* the white mat behind a certificate image: kept light so the original stays readable */
+  --grid-line: rgba(0, 217, 255, 0.07);
+
+  /* shadows and neon glow: always the same two shapes, in the same colour */
+  --shadow-soft: 0 8px 26px rgba(0, 0, 0, 0.38);
+  --shadow-lift: 0 22px 60px rgba(0, 0, 0, 0.55);
+  --glow-sm: 0 0 0 1px rgba(0, 217, 255, 0.22), 0 0 18px rgba(0, 217, 255, 0.16);
+  --glow-md: 0 0 0 1px rgba(0, 217, 255, 0.3), 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 30px rgba(0, 217, 255, 0.2);
+  --glow-ok: 0 0 0 1px rgba(52, 211, 153, 0.3), 0 0 18px rgba(52, 211, 153, 0.14);
+
+  /* the terminal is always a dark console, in both themes */
+  --term-bg: linear-gradient(180deg, #0d1c30, #08121f);
+  --term-border: #1b2c44;
+  --term-text: #f1f5f9;
+  --term-text2: #a9b8ca;
+  --term-accent: #00d9ff;
+  --term-line: rgba(169, 184, 202, 0.16);
+  --term-glow: 0 0 0 1px rgba(0, 217, 255, 0.08);
 
   /* names used by the SVG illustrations */
   --c: var(--cyan);
@@ -23,6 +93,57 @@
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --radius: 14px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f2f6fb;
+  --bg2: #ffffff;
+  --panel: #e4ecf6;
+  --text: #0b1b2e;
+  --text2: #475a72;
+  --cyan: #0a63c4; /* deep azure: reads as text and borders on white (6:1) */
+  --blue: #2563eb;
+  --accent: #0b86dd; /* bright azure: borders and glows only (about 3.5:1 on white, too light for text) */
+  --accent-text: #07468f; /* hover text: a deeper azure than --cyan, so hovering never lowers contrast */
+  --glow: #00a8e8;
+  --on-accent: #ffffff;
+  --ok: #047857;
+  --warn: #b45309;
+  --err: #c62828;
+
+  --line: rgba(20, 50, 90, 0.12);
+  --line-strong: rgba(20, 50, 90, 0.26);
+  --hover: rgba(10, 99, 196, 0.06);
+  --cyan-soft: rgba(10, 99, 196, 0.1);
+  --accent-line: rgba(10, 99, 196, 0.4);
+  --ring: rgba(10, 99, 196, 0.3);
+
+  --grad-accent: linear-gradient(135deg, #0a63c4 0%, #2563eb 100%);
+  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(243, 248, 253, 0.96));
+  --grad-media: radial-gradient(120% 90% at 20% 0%, #ffffff 0%, #eaf2fb 55%, #dbe7f4 100%);
+  --grad-modal: linear-gradient(180deg, #ffffff, #f3f8fd);
+  --grad-frame: linear-gradient(135deg, #ffffff 0%, #c9d6e6 22%, #f4f8fc 45%, #b4c4d8 72%, #ffffff 100%);
+  --grad-plaque: radial-gradient(110% 90% at 50% 0%, rgba(47, 111, 237, 0.09), transparent 60%),
+    linear-gradient(180deg, #ffffff, #f3f8fd);
+  --wash: linear-gradient(90deg, rgba(242, 246, 251, 0.92), rgba(242, 246, 251, 0.74) 68%, rgba(242, 246, 251, 0));
+
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.93);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --surface-hi: #ffffff;
+  --chip: rgba(255, 255, 255, 0.78);
+  --scrim: rgba(226, 235, 246, 0.92);
+  --scrim-blur: rgba(226, 235, 246, 0.66);
+  --mat: #ffffff;
+  --grid-line: rgba(10, 99, 196, 0.07);
+
+  --shadow-soft: 0 8px 26px rgba(20, 50, 90, 0.1);
+  --shadow-lift: 0 22px 60px rgba(20, 50, 90, 0.2);
+  --glow-sm: 0 0 0 1px rgba(10, 99, 196, 0.2), 0 0 14px rgba(0, 168, 232, 0.14);
+  --glow-md: 0 0 0 1px rgba(10, 99, 196, 0.22), 0 20px 46px rgba(20, 50, 90, 0.18), 0 0 28px rgba(0, 168, 232, 0.22);
+  --glow-ok: 0 0 0 1px rgba(4, 120, 87, 0.3), 0 0 14px rgba(4, 120, 87, 0.1);
 }
 
 *,
@@ -66,6 +187,11 @@ button {
 
 a {
   color: inherit;
+}
+
+::selection {
+  background: var(--cyan-soft);
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,14 @@
       content="Portfolio of Basanta Rana Magar, a networking student from Nepal: skills, projects, certifications and experience in an interactive 3D networking laboratory."
     />
     <meta name="theme-color" content="#07111F" />
+    <!-- Sets the saved colour theme before the first paint, so there is no flash. Dark is the default. -->
+    <script>
+      try {
+        var t = localStorage.getItem('portfolio-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F2F6FB');
+      } catch (e) {}
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Basanta Rana Magar · Network Engineer Portfolio" />
     <meta
@@ -20,10 +28,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Loaded without blocking the first paint: media="print" is swapped to "all" once it arrives. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"><noscript>This portfolio needs JavaScript.</noscript></div>

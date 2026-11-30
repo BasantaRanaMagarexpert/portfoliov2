@@ -25,14 +25,22 @@ export const M = {
   // unlit materials that stay bright
   trim: new THREE.MeshBasicMaterial({ color: COLORS.cyan, toneMapped: false }),
   trimBlue: new THREE.MeshBasicMaterial({ color: COLORS.blue, toneMapped: false }),
+  trimAmber: new THREE.MeshBasicMaterial({ color: COLORS.blue, toneMapped: false }), // feedback kiosk accent (electric blue)
+  trimGreen: new THREE.MeshBasicMaterial({ color: COLORS.cyan, toneMapped: false }), // IP phone accent (cyan)
   white: new THREE.MeshBasicMaterial({ color: '#FFFFFF', toneMapped: false }),
   led: new THREE.MeshBasicMaterial({ color: '#FFFFFF', toneMapped: false }),
 };
 
+/**
+ * Colours of the small status LEDs on the devices. The lab's lights stay in the primary / secondary pair, so a
+ * link light is cyan like the cables and the interface. warn and err exist for a real alarm but are not used by
+ * any device today (green, amber and red are kept for status text and badges only).
+ */
 export const LED_COLORS = {
-  ok: COLORS.ok,
+  ok: COLORS.cyan,
   cyan: COLORS.cyan,
-  warn: COLORS.warn,
+  ice: COLORS.ice,
   blue: COLORS.blue,
+  warn: COLORS.warn,
   err: COLORS.err,
 };

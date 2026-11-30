@@ -3,13 +3,18 @@ import { useFrame } from '@react-three/fiber';
 import { Html, useCursor } from '@react-three/drei';
 import * as THREE from 'three';
 import { COLORS } from '../theme.js';
+import { useScene } from '../store/theme.js';
 import { DEVICES } from '../data/lab.js';
 import { sectionsOnDevice } from '../data/sections.js';
 import { getState, isInteractivePhase, useLab } from '../store/labStore.js';
 import { selectDevice, setHover } from '../store/controller.js';
 import { fx } from '../store/fx.js';
 import { blobTexture } from './textures.js';
+import { mergeStaticMeshes } from './mergeMeshes.js';
 import { damp } from '../utils/helpers.js';
+
+/** Snap to the target once it is close enough, so the per-frame work above can stop. */
+const settle = (value, target) => (Math.abs(value - target) < 0.002 ? target : value);
 
 let blobMap = null;
 const getBlob = () => blobMap || (blobMap = blobTexture());
@@ -45,7 +50,10 @@ function padGeometry(w, d) {
  * the interaction layer: invisible click box, hover glow, cyan outline, floor marking,
  * soft contact shadow and the floating label.
  */
-export default function Device({ id, children }) {
+export default function Device({ id, children, merge = true }) {
+  const scene = useScene();
+  const padBase = useRef(scene.pad);
+  padBase.current = scene.pad;
   const def = DEVICES[id];
   const group = useRef(null);
   const inner = useRef(null);
@@ -59,34 +67,40 @@ export default function Device({ id, children }) {
   const hovered = useLab((s) => s.hoveredDevice === id);
   const selected = useLab((s) => s.selectedDevice === id);
   const interactive = useLab((s) => isInteractivePhase(s.phase));
+  // Labels are page overlays with no depth test, so any label that is still mounted while a device
+  // is open gets drawn over that device and its panel. They therefore only exist in the overview and
+  // while a transfer is travelling, and are removed the moment a device (or its panel) is on screen.
   const labelMode = useLab((s) => {
     if (def.decorative) return 'none';
-    if (s.selectedDevice === id && s.phase !== 'transferring') return 'none';
-    if (s.hoveredDevice === id) return 'hover';
-    if (s.phase === 'overview' || s.phase === 'intro') return 'idle';
+    const panelOpen = s.panelVisible || s.panelMounted;
+    const deviceOpen = s.phase === 'focusing' || s.phase === 'viewing' || s.phase === 'returning';
+    if (panelOpen || deviceOpen) return 'none';
     if (s.phase === 'transferring') return s.transfer && s.transfer.route.includes(id) ? 'route' : 'none';
-    if (s.phase === 'viewing') return 'dim';
-    return 'none';
+    if (s.hoveredDevice === id) return 'hover';
+    return s.phase === 'overview' || s.phase === 'intro' ? 'idle' : 'none';
   });
   const canHover = interactive && !def.decorative && !selected;
   useCursor(hovered && canHover);
 
-  // give this device its own copies of the shared materials, enable shadows, measure its size
+  // give this device its own copies of the shared materials, enable shadows, measure its size,
+  // then merge its static meshes (see mergeMeshes.js)
   useLayoutEffect(() => {
-    const list = [];
+    const own = new Map(); // shared material -> this device's copy, so meshes that shared one still do
+    const list = new Set();
     inner.current.traverse((o) => {
       if (!o.isMesh || !o.material || !o.material.isMeshStandardMaterial) return;
       if (!o.userData.cloned) {
-        o.material = o.material.clone();
+        if (!own.has(o.material)) own.set(o.material, o.material.clone());
+        o.material = own.get(o.material);
         o.userData.cloned = true;
       }
       o.material.emissive.set(COLORS.cyan);
       o.material.emissiveIntensity = 0;
       o.castShadow = !o.material.transparent;
       o.receiveShadow = true;
-      list.push(o.material);
+      list.add(o.material);
     });
-    mats.current = list;
+    mats.current = [...list];
 
     const g = group.current;
     const rot = g.rotation.y;
@@ -101,7 +115,9 @@ export default function Device({ id, children }) {
       size: [size.x, size.y, size.z],
       center: [center.x - g.position.x, center.y, center.z - g.position.z],
     });
-  }, []);
+
+    return merge ? mergeStaticMeshes(inner.current) : undefined;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const outlineGeometry = useMemo(
     () =>
@@ -112,18 +128,27 @@ export default function Device({ id, children }) {
   );
   const padGeo = useMemo(() => (bounds ? padGeometry(bounds.size[0] + 1.1, bounds.size[2] + 1.1) : null), [bounds]);
 
+  // Most of the time nothing is hovered or flashing, so this does no work at all. Values are only
+  // written while they are still moving towards their target.
   useFrame((_, dt) => {
     const flash = fx.flash[id] || 0;
     const hot = hovered && canHover;
-    glow.current = damp(glow.current, (hot ? 0.22 : 0) + (selected ? 0.1 : 0) + flash * 0.45, 10, dt);
-    for (const m of mats.current) m.emissiveIntensity = glow.current;
 
-    ring.current = damp(ring.current, hot ? 1 : selected ? 0.8 : flash > 0.05 ? Math.min(1, flash) : 0, 10, dt);
-    if (outline.current) {
-      outline.current.material.opacity = ring.current * 0.9;
-      outline.current.visible = ring.current > 0.02;
+    const glowTarget = (hot ? 0.22 : 0) + (selected ? 0.1 : 0) + flash * 0.45;
+    if (glow.current !== glowTarget) {
+      glow.current = settle(damp(glow.current, glowTarget, 10, dt), glowTarget);
+      for (const m of mats.current) m.emissiveIntensity = glow.current;
     }
-    if (pad.current) pad.current.material.opacity = 0.1 + ring.current * 0.55;
+
+    const ringTarget = hot ? 1 : selected ? 0.8 : flash > 0.05 ? Math.min(1, flash) : 0;
+    if (ring.current !== ringTarget) {
+      ring.current = settle(damp(ring.current, ringTarget, 10, dt), ringTarget);
+      if (outline.current) {
+        outline.current.material.opacity = ring.current * 0.9;
+        outline.current.visible = ring.current > 0.02;
+      }
+      if (pad.current) pad.current.material.opacity = padBase.current + ring.current * 0.55;
+    }
   });
 
   const over = (e) => {
@@ -152,7 +177,7 @@ export default function Device({ id, children }) {
             position={[bounds.center[0], 0.014, bounds.center[2]]}
             geometry={padGeo}
           >
-            <meshBasicMaterial color={COLORS.cyan} transparent opacity={0.1} depthWrite={false} toneMapped={false} />
+            <meshBasicMaterial color={scene.accent} transparent opacity={scene.pad} depthWrite={false} toneMapped={false} />
           </mesh>
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
@@ -164,7 +189,7 @@ export default function Device({ id, children }) {
           </mesh>
           {!def.decorative && (
             <lineSegments ref={outline} position={bounds.center} geometry={outlineGeometry} visible={false}>
-              <lineBasicMaterial color={COLORS.cyan} transparent opacity={0} toneMapped={false} />
+              <lineBasicMaterial color={scene.accent} transparent opacity={0} toneMapped={false} />
             </lineSegments>
           )}
         </>
@@ -178,7 +203,7 @@ export default function Device({ id, children }) {
       )}
 
       {labelMode !== 'none' && (
-        <Html position={[0, def.labelY, 0]} center zIndexRange={[30, 0]}>
+        <Html position={[0, def.labelY, 0]} center zIndexRange={[4, 0]}>
           <div className={`dev-label is-${labelMode}`}>
             <span className="dev-label-name">{def.name}</span>
             {labelMode === 'hover' && <span className="dev-label-sub">{sections.join(' · ')}</span>}

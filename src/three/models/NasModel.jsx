@@ -23,7 +23,7 @@ export default function NasModel() {
       list.push({ p: [-1.35 + i * 0.17, 1.675, FRONT + 0.01], c: 'ok', mode: i % 3 === 0 ? 'activity' : 'steady' });
       list.push({ p: [-1.35 + i * 0.17, 0.74, FRONT + 0.01], c: 'cyan', mode: 'activity' });
     }
-    for (let i = 0; i < 4; i++) list.push({ p: [-0.18, 2.28 + i * 0.2, 0.61], c: i === 2 ? 'warn' : 'ok', mode: 'blink' });
+    for (let i = 0; i < 4; i++) list.push({ p: [-0.18, 2.28 + i * 0.2, 0.61], c: i === 2 ? 'blue' : 'ok', mode: 'blink' });
     return list;
   }, []);
 

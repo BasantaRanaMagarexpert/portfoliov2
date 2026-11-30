@@ -13,6 +13,7 @@ import { useSyncExternalStore } from 'react';
  *  section         id of the portfolio section shown in the panel, or null
  *  hoveredDevice   id of the device under the pointer
  *  panelVisible    whether the device interface is shown
+ *  panelMounted    whether the panel is still in the page (it stays until its exit animation ends)
  *  transfer        data about the running transfer, or null
  *  screens         { [deviceId]: { mode, title, progress, sent, total } } what each screen shows
  */
@@ -25,6 +26,7 @@ const initial = {
   section: null,
   hoveredDevice: null,
   panelVisible: false,
+  panelMounted: false,
   transfer: null,
   screens: {},
 };

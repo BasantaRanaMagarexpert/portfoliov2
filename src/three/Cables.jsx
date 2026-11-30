@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { COLORS } from '../theme.js';
 import { SPOKES } from '../data/lab.js';
 import { useLab } from '../store/labStore.js';
+import { useScene } from '../store/theme.js';
 import { fx } from '../store/fx.js';
 import { getCable } from './cablePaths.js';
 import { M } from './materials.js';
@@ -11,6 +11,20 @@ import { glowTexture } from './textures.js';
 import { damp, prefersReducedMotion } from '../utils/helpers.js';
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+/**
+ * How the glowing parts (cable light, packet, trail, ambient traffic) are blended with what is behind them.
+ * On the dark floor they are additive neon light; on the bright floor additive light would vanish, so they are drawn
+ * as ordinary translucent colour instead. Timing, paths and sizes are the same in both themes, and the colours come
+ * from the same cyan / electric-blue pair as the interface (SCENE in theme.js).
+ */
+function useGlow() {
+  const scene = useScene();
+  return {
+    scene,
+    blending: scene.glow === 'additive' ? THREE.AdditiveBlending : THREE.NormalBlending,
+  };
+}
 
 /** Shader for the glowing overlay: lights the cable progressively behind the travelling packet. */
 const VERTEX = /* glsl */ `
@@ -63,20 +77,22 @@ function Plug({ point, outward }) {
 }
 
 function Cable({ id }) {
+  const { scene, blending } = useGlow();
   const cable = useMemo(() => getCable(id), [id]);
   const segments = Math.round(cable.length * 10);
   const tube = useMemo(() => new THREE.TubeGeometry(cable.curve, segments, 0.05, 8, false), [cable, segments]);
   const halo = useMemo(() => new THREE.TubeGeometry(cable.curve, segments, 0.078, 8, false), [cable, segments]);
   const uniforms = useMemo(
     () => ({
-      uColor: { value: new THREE.Color(COLORS.cyan) },
+      uColor: { value: new THREE.Color(scene.accent) },
       uProgress: { value: 0 },
       uDir: { value: 1 },
       uFade: { value: 0 },
       uBase: { value: 0 },
     }),
-    [],
+    [], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  uniforms.uColor.value.set(scene.accent);
   const haloMesh = useRef(null);
   const selected = useLab((s) => s.selectedDevice === id);
   const base = useRef(0);
@@ -102,7 +118,7 @@ function Cable({ id }) {
           fragmentShader={FRAGMENT}
           transparent
           depthWrite={false}
-          blending={THREE.AdditiveBlending}
+          blending={blending}
         />
       </mesh>
       <Plug point={cable.startPoint} outward={cable.startTangent} />
@@ -113,6 +129,7 @@ function Cable({ id }) {
 
 /** Faint packets drifting along every cable, so the network always looks alive. */
 function AmbientTraffic() {
+  const { scene, blending } = useGlow();
   const count = SPOKES.length * 2;
   const positions = useMemo(() => new Float32Array(count * 3), [count]);
   const items = useMemo(
@@ -149,12 +166,12 @@ function AmbientTraffic() {
       </bufferGeometry>
       <pointsMaterial
         map={map}
-        color={COLORS.cyan}
+        color={scene.accent}
         size={0.3}
         transparent
         opacity={0.55}
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={blending}
         toneMapped={false}
       />
     </points>
@@ -163,6 +180,7 @@ function AmbientTraffic() {
 
 /** The glowing data packet with its trail, a stream of particles and a moving light. */
 function Packet() {
+  const { scene, blending } = useGlow();
   const TRAIL = 7;
   const STREAM = 40;
   const group = useRef(null);
@@ -225,11 +243,11 @@ function Packet() {
         <sprite scale={[1.2, 1.2, 1]}>
           <spriteMaterial
             map={map}
-            color={COLORS.cyan}
+            color={scene.accent}
             transparent
             opacity={0.9}
             depthWrite={false}
-            blending={THREE.AdditiveBlending}
+            blending={blending}
             toneMapped={false}
           />
         </sprite>
@@ -243,11 +261,11 @@ function Packet() {
         >
           <spriteMaterial
             map={map}
-            color={COLORS.cyan}
+            color={scene.accent}
             transparent
             opacity={0.5}
             depthWrite={false}
-            blending={THREE.AdditiveBlending}
+            blending={blending}
             toneMapped={false}
           />
         </sprite>
@@ -258,16 +276,16 @@ function Packet() {
         </bufferGeometry>
         <pointsMaterial
           map={map}
-          color={COLORS.blue}
+          color={scene.accent2}
           size={0.22}
           transparent
           opacity={0.9}
           depthWrite={false}
-          blending={THREE.AdditiveBlending}
+          blending={blending}
           toneMapped={false}
         />
       </points>
-      <pointLight ref={light} color={COLORS.cyan} intensity={0} distance={7} decay={2} />
+      <pointLight ref={light} color={scene.accent} intensity={0} distance={7} decay={2} />
     </group>
   );
 }

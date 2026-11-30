@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { COLORS } from '../theme.js';
+import { drawGlyph, starPath } from './glyphs.js';
 
 const FONT = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
 
@@ -91,5 +92,27 @@ export function labelTexture(text, width = 256, height = 64, { bg = '#0A121D', f
     ctx.fillText(text, w / 2, h / 2 + 1);
   });
 }
+
+/** A square decal with one glyph ('star' | 'mail') on a dark plate. */
+export const glyphTexture = (kind, color, bg = '#0A121D', size = 128) =>
+  canvasTexture(size, size, (ctx, w, h) => {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    drawGlyph(ctx, kind, w / 2, h / 2, Math.min(w, h) * 0.34, color);
+  });
+
+/** Five stars in a row on a dark strip: the rating header of the feedback kiosk. */
+export const starRowTexture = (color, bg = '#0A121D', width = 512, height = 96) =>
+  canvasTexture(width, height, (ctx, w, h) => {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = color;
+    const r = h * 0.36;
+    const gap = r * 2.5;
+    for (let i = 0; i < 5; i++) {
+      starPath(ctx, w / 2 + (i - 2) * gap, h / 2 + r * 0.06, r);
+      ctx.fill();
+    }
+  });
 
 export { FONT };

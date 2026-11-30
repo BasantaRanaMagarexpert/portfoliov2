@@ -12,11 +12,17 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three'],
-          r3f: ['@react-three/fiber', '@react-three/drei'],
-          gsap: ['gsap'],
-          react: ['react', 'react-dom'],
+        // Split by package so the page shell (react + gsap) loads first and the 3D stack
+        // (three, react-three-fiber, drei) loads as a separate download, see src/App.jsx.
+        manualChunks(id) {
+          // Vite's tiny helper behind dynamic import() must stay with the page shell,
+          // otherwise the shell would have to download the 3D chunk just to load it.
+          if (id.includes('vite/preload-helper')) return 'react';
+          if (!id.includes('node_modules')) return undefined;
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+          if (id.includes('node_modules/gsap')) return 'gsap';
+          if (/node_modules\/three\//.test(id)) return 'three';
+          return 'r3f'; // react-three-fiber, drei and their helpers
         },
       },
     },

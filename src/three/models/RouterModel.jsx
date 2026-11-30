@@ -9,7 +9,7 @@ const FRONT = 0.675; // front face of the router chassis
 export default function RouterModel() {
   const leds = useMemo(
     () => [
-      ...ledRow(-1.2, 1.93, FRONT + 0.008, 8, 0.16, (i) => (i === 5 ? 'warn' : 'ok'), (i) => (i % 2 ? 'activity' : 'steady')),
+      ...ledRow(-1.2, 1.93, FRONT + 0.008, 8, 0.16, (i) => (i === 5 ? 'blue' : 'ok'), (i) => (i % 2 ? 'activity' : 'steady')),
       { p: [0.3, 1.68, FRONT + 0.008], c: 'ok', mode: 'steady' },
     ],
     [],

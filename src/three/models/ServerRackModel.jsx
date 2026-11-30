@@ -27,9 +27,9 @@ export default function ServerRackModel() {
     const list = [];
     SERVERS.forEach((y, i) => {
       list.push({ p: [0.62, y + 0.03, FRONT + 0.012], c: 'ok', mode: 'steady' });
-      list.push({ p: [0.62, y - 0.03, FRONT + 0.012], c: i % 3 === 0 ? 'warn' : 'cyan', mode: 'activity' });
+      list.push({ p: [0.62, y - 0.03, FRONT + 0.012], c: i % 3 === 0 ? 'blue' : 'cyan', mode: 'activity' });
     });
-    list.push(...ledRow(-0.78, 4.485, FRONT + 0.006, 12, 0.14, (i) => (i % 5 === 4 ? 'warn' : 'ok'), 'activity'));
+    list.push(...ledRow(-0.78, 4.485, FRONT + 0.006, 12, 0.14, (i) => (i % 5 === 4 ? 'blue' : 'ok'), 'activity'));
     list.push({ p: [0.75, 0.9, FRONT + 0.01], c: 'ok', mode: 'steady' });
     return list;
   }, []);

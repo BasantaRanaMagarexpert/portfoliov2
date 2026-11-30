@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { useLab } from '../store/labStore.js';
+import { setState, useLab } from '../store/labStore.js';
 import { closeDevice, navigateToSection } from '../store/controller.js';
 import { T } from '../utils/helpers.js';
 import DevicePanel from './DevicePanel.jsx';
@@ -19,6 +19,11 @@ export default function PanelHost() {
 
   if (visible && section && section !== lastSection) setLastSection(section);
   if (visible && !mounted) setMounted(true);
+
+  // let the 3D scene know the panel is on screen, so no label is drawn next to it
+  useEffect(() => {
+    setState({ panelMounted: mounted });
+  }, [mounted]);
 
   useLayoutEffect(() => {
     const el = wrap.current;
